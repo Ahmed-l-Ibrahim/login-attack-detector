@@ -1,20 +1,33 @@
 import re
-from collections import Counter
+from collections import defaultdict, deque
+from datetime import datetime, timedelta
 
+YEAR = 2026
 LIMIT = 5
+WINDOW = timedelta(minutes=1)
 
-failed_by_ip = Counter()
+recent_failures = defaultdict(deque)
+attackers = set()
 
 with open("sample_auth.log") as log:
     for line in log:
-        if "Failed password" in line:
-            match = re.search(r"from (\S+) port \d+ ssh2$", line)
-            if match:
-                ip = match.group(1)
-                failed_by_ip[ip] += 1
+        if "Failed password" not in line:
+            continue
 
-for ip, count in failed_by_ip.items():
-    if count >= LIMIT:
-        print("ALERT: brute force from", ip, "-", count, "failed logins")
-    else:
-        print("OK:", ip, "-", count, "failed logins")
+        match = re.search(r"from (\S+) port \d+ ssh2$", line)
+        if not match:
+            continue
+
+        ip = match.group(1)
+        time = datetime.strptime(f"{YEAR} {line[:15]}", "%Y %b %d %H:%M:%S")
+
+        times = recent_failures[ip]
+        times.append(time)
+        while time - times[0] > WINDOW:
+            times.popleft()
+
+        if len(times) >= LIMIT and ip not in attackers:
+            attackers.add(ip)
+            print(f"ALERT: brute force from {ip} - {len(times)} failed logins within 1 minute")
+
+print("Attackers found:", len(attackers))
