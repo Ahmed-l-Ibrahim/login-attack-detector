@@ -1,0 +1,8 @@
+Dec 27 10:00:01 server sshd[101]: Failed password for root from 203.0.113.5 port 50001 ssh2
+Dec 27 10:00:03 server sshd[102]: Failed password for root from 203.0.113.5 port 50002 ssh2
+Dec 27 10:00:05 server sshd[103]: Failed password for root from 203.0.113.5 port 50003 ssh2
+Dec 27 10:00:07 server sshd[104]: Failed password for root from 203.0.113.5 port 50004 ssh2
+Dec 27 10:00:09 server sshd[105]: Failed password for root from 203.0.113.5 port 50005 ssh2
+Dec 27 10:05:00 server sshd[106]: Failed password for ahmed from 198.51.100.7 port 51000 ssh2
+Dec 27 10:05:08 server sshd[107]: Accepted password for ahmed from 198.51.100.7 port 51001 ssh2
+Dec 27 10:20:00 server sshd[108]: Accepted password for sara from 198.51.100.9 port 52000 ssh2
