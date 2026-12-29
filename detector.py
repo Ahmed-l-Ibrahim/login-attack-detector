@@ -1,12 +1,13 @@
 import re
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from datetime import datetime, timedelta
 
 BRUTE_FORCE_LIMIT = 5
 BRUTE_FORCE_WINDOW = timedelta(minutes=1)
 
+SLOW_BRUTE_FORCE_LIMIT = 10
 SPRAY_LIMIT = 5
-SPRAY_WINDOW = timedelta(minutes=10)
+LONG_WINDOW = timedelta(minutes=10)
 
 ALERT_AGAIN_AFTER = timedelta(hours=1)
 
@@ -37,16 +38,18 @@ def find_attacks(lines):
 
         recent = failures[ip]
         recent.append((time, user))
-        while time - recent[0][0] > SPRAY_WINDOW:
+        while time - recent[0][0] > LONG_WINDOW:
             recent.popleft()
 
         last_minute = [t for t, u in recent if time - t <= BRUTE_FORCE_WINDOW]
-        users = {u for t, u in recent}
+        failures_by_user = Counter(u for t, u in recent)
 
         kinds = []
         if len(last_minute) >= BRUTE_FORCE_LIMIT:
             kinds.append("brute force")
-        if len(users) >= SPRAY_LIMIT:
+        elif max(failures_by_user.values()) >= SLOW_BRUTE_FORCE_LIMIT:
+            kinds.append("slow brute force")
+        if len(failures_by_user) >= SPRAY_LIMIT:
             kinds.append("password spraying")
 
         for kind in kinds:

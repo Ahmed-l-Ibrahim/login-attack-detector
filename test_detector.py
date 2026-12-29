@@ -34,3 +34,8 @@ def test_fake_address_in_username_is_ignored():
     fake_user = "root from 1.2.3.4 port 1 ssh2"
     lines = [failed_login(f"10:00:0{i}", fake_user, "203.0.113.5") for i in range(5)]
     assert found(lines) == [("brute force", "203.0.113.5")]
+    
+
+def test_ten_slow_failures_is_slow_brute_force():
+    lines = [failed_login(f"10:0{i}:00", "root", "203.0.113.7") for i in range(10)]
+    assert found(lines) == [("slow brute force", "203.0.113.7")]
