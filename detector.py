@@ -17,6 +17,7 @@ FAILED_LOGIN = re.compile(
 
 def find_attacks(lines):
     failures = defaultdict(deque)
+    already_found = set()
     attacks = []
 
     for line in lines:
@@ -35,18 +36,28 @@ def find_attacks(lines):
         last_minute = [t for t, u in recent if time - t <= BRUTE_FORCE_WINDOW]
         users = {u for t, u in recent}
 
-        if len(last_minute) >= BRUTE_FORCE_LIMIT and ("brute force", ip) not in attacks:
-            attacks.append(("brute force", ip))
-        if len(users) >= SPRAY_LIMIT and ("password spraying", ip) not in attacks:
-            attacks.append(("password spraying", ip))
+        kinds = []
+        if len(last_minute) >= BRUTE_FORCE_LIMIT:
+            kinds.append("brute force")
+        if len(users) >= SPRAY_LIMIT:
+            kinds.append("password spraying")
+
+        for kind in kinds:
+            if (kind, ip) not in already_found:
+                already_found.add((kind, ip))
+                attacks.append((kind, ip, time))
 
     return attacks
 
 
 if __name__ == "__main__":
+    from database import save_attacks
+
     with open("sample_auth.log") as log:
         attacks = find_attacks(log)
 
-    for kind, ip in attacks:
-        print(f"ALERT: {kind} from {ip}")
+    for kind, ip, time in attacks:
+        print(f"ALERT: {kind} from {ip} at {time}")
     print("Attacks found:", len(attacks))
+
+    save_attacks(attacks)
