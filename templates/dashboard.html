@@ -20,6 +20,7 @@
     .ip { font-family: ui-monospace, monospace; }
     .brute-force { color: #ff8a80; }
     .password-spraying { color: #ffd166; }
+    .slow-brute-force { color: #ff9f5a; }
   </style>
 </head>
 <body>
@@ -30,6 +31,7 @@
     <div class="cards">
       <div class="card"><strong>{{ attacks|length }}</strong><span>Total attacks</span></div>
       <div class="card"><strong>{{ brute_force }}</strong><span>Brute force</span></div>
+      <div class="card"><strong>{{ slow }}</strong><span>Slow brute force</span></div>
       <div class="card"><strong>{{ spraying }}</strong><span>Password spraying</span></div>
     </div>
 
