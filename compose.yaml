@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: detector
+      POSTGRES_PASSWORD: detector
+      POSTGRES_DB: detector
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "detector"]
+      interval: 3s
+      retries: 20
+
+  watcher:
+    build: .
+    environment:
+      DETECTOR_DB_URL: postgresql://detector:detector@db/detector
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
+      TZ: America/Toronto
+    depends_on:
+      db:
+        condition: service_healthy
+
+  dashboard:
+    build: .
+    command: flask --app dashboard run --host 0.0.0.0
+    environment:
+      DETECTOR_DB_URL: postgresql://detector:detector@db/detector
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
