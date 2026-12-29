@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="10">
+  <title>Login Attack Detector</title>
+  <style>
+    body { background: #10151c; color: #e6ebf2; font-family: system-ui, sans-serif; margin: 0; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 20px; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    p { margin: 0 0 32px; color: #9aa7b8; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .card { background: #1a212b; border-radius: 10px; padding: 20px; }
+    .card strong { display: block; font-size: 34px; }
+    .card span { color: #9aa7b8; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 10px; border-bottom: 1px solid #2a3442; }
+    th { color: #9aa7b8; font-weight: 500; }
+    .ip { font-family: ui-monospace, monospace; }
+    .brute-force { color: #ff8a80; }
+    .password-spraying { color: #ffd166; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Login Attack Detector</h1>
+    <p>Attacks found in the server's login log. Updates every 10 seconds.</p>
+
+    <div class="cards">
+      <div class="card"><strong>{{ attacks|length }}</strong><span>Total attacks</span></div>
+      <div class="card"><strong>{{ brute_force }}</strong><span>Brute force</span></div>
+      <div class="card"><strong>{{ spraying }}</strong><span>Password spraying</span></div>
+    </div>
+
+    <table>
+      <tr><th>Time</th><th>Attack</th><th>Address</th></tr>
+      {% for attack in attacks %}
+      <tr>
+        <td>{{ attack.detected_at }}</td>
+        <td class="{{ attack.kind|replace(' ', '-') }}">{{ attack.kind|capitalize }}</td>
+        <td class="ip">{{ attack.ip }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No attacks found yet.</td></tr>
+      {% endfor %}
+    </table>
+  </main>
+</body>
+</html>
